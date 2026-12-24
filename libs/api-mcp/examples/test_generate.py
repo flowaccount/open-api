@@ -87,7 +87,13 @@ def model():
     assert a["args"] == ["run", "--script", "/srv/server.py", "--profile", "fa-a-api"], a
     assert a["environment"] == "production" and not a["allow_write"]
     assert b["args"][-3:] == ["--profile", "mine", "--allow-write"] and b["environment"] == "sandbox", b
-    print('ok: "openapi": true shorthand, profile override, --allow-write, per-company url, openapi false skipped')
+
+    # {} is the opt-in the READMEs document: same entry as true. Missing, null and false add nothing.
+    for company, expected in (({"openapi": {}}, [a]), ({"openapi": None}, []), ({"openapi": False}, []), ({}, [])):
+        got = generate.load(config(server={"url": URL}, prefix="fa", companies=[{"slug": "a", **company}]),
+                            "/srv/server.py")["openapi"]
+        assert got == expected, f"{company} -> {got}"
+    print('ok: "openapi": true / {} shorthand, profile override, --allow-write, per-company url, openapi false / null skipped')
     return m
 
 

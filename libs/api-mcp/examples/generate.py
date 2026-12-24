@@ -70,7 +70,7 @@ def load(config_path: Path, openapi_server: str = DEFAULT_OPENAPI_SERVER) -> dic
             }
         )
         api = c.get("openapi")
-        if api:
+        if api or api == {}:  # {} means "enabled with defaults", same as true
             api = {} if api is True else api
             api_name = f"{prefix}-{slug}-api"
             args = ["run", "--script", openapi_server, "--profile", api.get("profile") or api_name]
